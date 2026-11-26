@@ -510,7 +510,7 @@ fn Cpu::exec_arm_dp(self : Cpu, op : UInt32, pc : UInt32) -> Int32 {
   }
 
   if set_flags {
-    if rd_idx == 15 && write_rd {
+    if rd_idx == 15 {
       self.restore_spsr()
     } else {
       self.set_nz(res)

@@ -1,0 +1,11 @@
+import {
+  "Sam-Hui-dot/moon-gba" @gba,
+  "moonbitlang/async",
+  "moonbitlang/async/fs",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "native"

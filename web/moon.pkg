@@ -1,0 +1,8 @@
+import {
+  "Sam-Hui-dot/moon-gba" @gba,
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

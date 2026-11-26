@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>moon-gba — Pure MoonBit 32-bit ARM7TDMI Game Boy Advance Console &amp; Debugger</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0f172a;
+      --panel-2: #111c33;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #0f1b33 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 11, 20, 0.85);
+      backdrop-filter: blur(8px);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.3px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--accent);
+    }
+    .badge.green { color: var(--accent-2); }
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(320px, 1.15fr) minmax(340px, 0.85fr);
+      gap: 18px;
+    }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .screen-wrap {
+      background: #020617;
+      border: 2px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas#gba-screen {
+      width: 100%;
+      max-width: 720px;
+      aspect-ratio: 3 / 2;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000;
+      border-radius: 4px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    button, select, label.file-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:hover, select:hover, label.file-btn:hover {
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 600;
+    }
+    .drop-zone {
+      margin-top: 10px;
+      border: 1px dashed #334155;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .drop-zone.drag { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+    .controls-pad {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(3, 34px);
+      gap: 4px;
+    }
+    .dpad button, .ab-pad button {
+      padding: 0;
+      font-family: var(--mono);
+      font-weight: 700;
+      user-select: none;
+    }
+    .ab-pad {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .ab-pad button {
+      width: 48px;
+      height: 40px;
+      border-radius: 999px;
+    }
+    .layers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .layers label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .flags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    .flag {
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .flag.on {
+      background: rgba(52, 211, 153, 0.16);
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+    .regs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+    .reg-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(2, 6, 23, 0.45);
+    }
+    .reg-name { color: var(--muted); }
+    .disasm {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.5;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      overflow-x: auto;
+      white-space: pre;
+      margin-bottom: 12px;
+    }
+    .disasm .cur { color: var(--accent); font-weight: 700; }
+    .palette-box {
+      display: flex;
+      justify-content: center;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .hint { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>moon-gba</h1>
+      <p>Pure-MoonBit 32-bit ARM7TDMI Game Boy Advance Emulator &amp; Real-Time Debugger (100% Local, Zero Upload)</p>
+    </div>
+    <div class="badges">
+      <span class="badge green">jsmolka/gba-tests: ARM + Thumb + Memory PASS</span>
+      <span class="badge" id="fps-badge">FPS: --</span>
+      <span class="badge" id="mode-badge">Mode: --</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>
+        <span>240×160 LCD Output</span>
+        <span id="rom-title" style="font-family:var(--mono);color:var(--accent)">MOON PLASMA</span>
+      </h2>
+      <div class="screen-wrap">
+        <canvas id="gba-screen" width="240" height="160"></canvas>
+      </div>
+
+      <div class="toolbar">
+        <button class="primary" id="btn-play">Pause</button>
+        <button id="btn-step">Step Instr</button>
+        <button id="btn-frame">Step Frame</button>
+        <button id="btn-reset">Reset</button>
+        <select id="preset-select">
+          <option value="plasma">Built-in Demo: Mode 3 Plasma + OBJ Sprite</option>
+          <option value="tiles">Built-in Demo: Mode 0 Scrolling Tilemap</option>
+        </select>
+        <label class="file-btn">
+          Load Local .gba
+          <input id="rom-file" type="file" accept=".gba,.bin" hidden />
+        </label>
+      </div>
+
+      <div class="drop-zone" id="drop-zone">
+        Drop any homebrew / open-source <code>.gba</code> ROM here — runs 100% inside your browser (zero server upload).
+      </div>
+
+      <div class="controls-pad">
+        <div class="dpad">
+          <div></div>
+          <button data-key="6">▲</button>
+          <div></div>
+          <button data-key="5">◀</button>
+          <div></div>
+          <button data-key="4">▶</button>
+          <div></div>
+          <button data-key="7">▼</button>
+          <div></div>
+        </div>
+        <div class="hint">
+          Keyboard: Arrow Keys (D-Pad) · Z (A) · X (B) · Enter (Start) · Shift (Select)
+        </div>
+        <div class="ab-pad">
+          <button data-key="1">B</button>
+          <button data-key="0">A</button>
+        </div>
+      </div>
+
+      <div class="layers">
+        <span style="color:var(--muted)">PPU Layers:</span>
+        <label><input type="checkbox" class="layer-cb" data-bit="0" checked /> BG0</label>
+        <label><input type="checkbox" class="layer-cb" data-bit="1" checked /> BG1</label>
+        <label><input type="checkbox" class="layer-cb" data-bit="2" checked /> BG2</label>
+        <label><input type="checkbox" class="layer-cb" data-bit="3" checked /> BG3</label>
+        <label><input type="checkbox" class="layer-cb" data-bit="4" checked /> OBJ</label>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>
+        <span>ARM7TDMI CPU &amp; Disassembler</span>
+        <span id="cpu-meta" style="font-family:var(--mono);color:var(--accent-2)">SYS · ARM</span>
+      </h2>
+
+      <div class="flags" id="cpsr-flags"></div>
+      <div class="regs-grid" id="regs-grid"></div>
+
+      <h2><span>Live Disassembly @ PC</span><span id="cycle-meta" style="font-family:var(--mono)"></span></h2>
+      <div class="disasm" id="disasm-box"></div>
+
+      <h2><span>Palette RAM Inspector (512 BGR555 Colors)</span></h2>
+      <div class="palette-box" id="palette-box"></div>
+    </aside>
+  </main>
+
+  <script src="./moon-gba.js"></script>
+  <script src="./demo_roms.js"></script>
+  <script>
+    const canvas = document.getElementById('gba-screen');
+    const ctx = canvas.getContext('2d');
+    const imgData = ctx.createImageData(240, 160);
+
+    const btnPlay = document.getElementById('btn-play');
+    const btnStep = document.getElementById('btn-step');
+    const btnFrame = document.getElementById('btn-frame');
+    const btnReset = document.getElementById('btn-reset');
+    const presetSel = document.getElementById('preset-select');
+    const romFile = document.getElementById('rom-file');
+    const dropZone = document.getElementById('drop-zone');
+
+    let running = true;
+    let lastTime = performance.now();
+    let fpsFrames = 0;
+    let uiTick = 0;
+
+    function blitFramebuffer() {
+      const fb = globalThis.MoonGba.getFramebuffer();
+      const dst = imgData.data;
+      for (let i = 0; i < dst.length; i++) {
+        dst[i] = fb[i] & 0xff;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function updateInspector() {
+      const st = globalThis.MoonGba.getState();
+      if (!st.loaded) return;
+      document.getElementById('rom-title').textContent = st.title || 'UNTITLED';
+      document.getElementById('mode-badge').textContent = `Mode: ${st.bg_mode} · DISPCNT ${st.dispcnt}`;
+      document.getElementById('cpu-meta').textContent = `${st.mode} · ${st.thumb ? 'THUMB' : 'ARM'} · CPSR ${st.cpsr}`;
+      document.getElementById('cycle-meta').textContent = `F#${st.frames} · V=${st.vcount}`;
+
+      const flagsEl = document.getElementById('cpsr-flags');
+      flagsEl.innerHTML = ['N', 'Z', 'C', 'V', 'I', 'F', 'T']
+        .map((k) => `<span class="flag ${st.flags[k] ? 'on' : ''}">${k}</span>`)
+        .join('');
+
+      const regNames = ['R0','R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','R11','R12','SP','LR','PC'];
+      document.getElementById('regs-grid').innerHTML = st.regs
+        .map((v, idx) => `<div class="reg-row"><span class="reg-name">${regNames[idx]}</span><span>${v}</span></div>`)
+        .join('');
+
+      document.getElementById('disasm-box').innerHTML = st.disasm
+        .map((line, idx) => idx === 0 ? `<span class="cur">▶ ${line}</span>` : `  ${line}`)
+        .join('\n');
+
+      document.getElementById('palette-box').innerHTML = st.palette_svg;
+    }
+
+    function loadPreset(name) {
+      globalThis.MoonGba.loadRomHex(globalThis.MOON_GBA_DEMOS[name]);
+      globalThis.MoonGba.stepFrame();
+      blitFramebuffer();
+      updateInspector();
+    }
+
+    function loop(now) {
+      if (running) {
+        globalThis.MoonGba.stepFrame();
+        blitFramebuffer();
+        fpsFrames++;
+        uiTick++;
+        if (uiTick % 4 === 0) updateInspector();
+        if (now - lastTime >= 500) {
+          const fps = Math.round((fpsFrames * 1000) / (now - lastTime));
+          document.getElementById('fps-badge').textContent = `FPS: ${fps}`;
+          fpsFrames = 0;
+          lastTime = now;
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    btnPlay.addEventListener('click', () => {
+      running = !running;
+      btnPlay.textContent = running ? 'Pause' : 'Resume';
+      if (!running) updateInspector();
+    });
+
+    btnStep.addEventListener('click', () => {
+      running = false;
+      btnPlay.textContent = 'Resume';
+      globalThis.MoonGba.stepInstr();
+      blitFramebuffer();
+      updateInspector();
+    });
+
+    btnFrame.addEventListener('click', () => {
+      running = false;
+      btnPlay.textContent = 'Resume';
+      globalThis.MoonGba.stepFrame();
+      blitFramebuffer();
+      updateInspector();
+    });
+
+    btnReset.addEventListener('click', () => {
+      globalThis.MoonGba.reset();
+      globalThis.MoonGba.stepFrame();
+      blitFramebuffer();
+      updateInspector();
+    });
+
+    presetSel.addEventListener('change', (e) => loadPreset(e.target.value));
+
+    async function handleFile(file) {
+      const buf = await file.arrayBuffer();
+      globalThis.MoonGba.loadRomBytes(new Uint8Array(buf));
+      globalThis.MoonGba.stepFrame();
+      blitFramebuffer();
+      updateInspector();
+    }
+
+    romFile.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    });
+
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('drag');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    const keyMap = {
+      KeyZ: 0, KeyX: 1, ShiftRight: 2, ShiftLeft: 2, Enter: 3,
+      ArrowRight: 4, ArrowLeft: 5, ArrowUp: 6, ArrowDown: 7,
+      KeyS: 8, KeyA: 9,
+    };
+    window.addEventListener('keydown', (e) => {
+      if (e.code in keyMap) {
+        e.preventDefault();
+        globalThis.MoonGba.setKey(keyMap[e.code], true);
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.code in keyMap) {
+        e.preventDefault();
+        globalThis.MoonGba.setKey(keyMap[e.code], false);
+      }
+    });
+
+    document.querySelectorAll('[data-key]').forEach((btn) => {
+      const k = Number(btn.dataset.key);
+      const down = (e) => { e.preventDefault(); globalThis.MoonGba.setKey(k, true); };
+      const up = (e) => { e.preventDefault(); globalThis.MoonGba.setKey(k, false); };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointerleave', up);
+    });
+
+    document.querySelectorAll('.layer-cb').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        let mask = 0;
+        document.querySelectorAll('.layer-cb').forEach((el) => {
+          if (el.checked) mask |= (1 << Number(el.dataset.bit));
+        });
+        globalThis.MoonGba.setLayerMask(mask);
+      });
+    });
+
+    loadPreset('plasma');
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

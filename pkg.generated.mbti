@@ -1,0 +1,282 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "Sam-Hui-dot/moon-gba"
+
+// Values
+pub const CYCLES_HBLANK : Int32 = 272
+
+pub const CYCLES_HDRAW : Int32 = 960
+
+pub const CYCLES_PER_FRAME : Int32 = 280896
+
+pub const CYCLES_SCANLINE : Int32 = 1232
+
+pub const FLAG_C : UInt32 = 0x20000000
+
+pub const FLAG_F : UInt32 = 0x00000040
+
+pub const FLAG_I : UInt32 = 0x00000080
+
+pub const FLAG_N : UInt32 = 0x80000000
+
+pub const FLAG_T : UInt32 = 0x00000020
+
+pub const FLAG_V : UInt32 = 0x10000000
+
+pub const FLAG_Z : UInt32 = 0x40000000
+
+pub const KEY_A : Int32 = 0
+
+pub const KEY_B : Int32 = 1
+
+pub const KEY_DOWN : Int32 = 7
+
+pub const KEY_L : Int32 = 9
+
+pub const KEY_LEFT : Int32 = 5
+
+pub const KEY_R : Int32 = 8
+
+pub const KEY_RIGHT : Int32 = 4
+
+pub const KEY_SELECT : Int32 = 2
+
+pub const KEY_START : Int32 = 3
+
+pub const KEY_UP : Int32 = 6
+
+pub const MODE_ABT : UInt32 = 0x17
+
+pub const MODE_FIQ : UInt32 = 0x11
+
+pub const MODE_IRQ : UInt32 = 0x12
+
+pub const MODE_SVC : UInt32 = 0x13
+
+pub const MODE_SYS : UInt32 = 0x1F
+
+pub const MODE_UND : UInt32 = 0x1B
+
+pub const MODE_USR : UInt32 = 0x10
+
+pub const SCANLINES_TOTAL : Int32 = 228
+
+pub const SCREEN_HEIGHT : Int32 = 160
+
+pub const SCREEN_WIDTH : Int32 = 240
+
+pub fn alu_add(UInt32, UInt32, Bool) -> (UInt32, Bool, Bool)
+
+pub fn alu_sub(UInt32, UInt32, Bool) -> (UInt32, Bool, Bool)
+
+pub fn asr32(UInt32, Int32) -> UInt32
+
+pub fn barrel_shift_imm(UInt32, UInt32, Int32, Bool) -> (UInt32, Bool)
+
+pub fn barrel_shift_reg(UInt32, UInt32, Int32, Bool) -> (UInt32, Bool)
+
+pub fn bgr555_to_rgb(UInt32) -> (Byte, Byte, Byte)
+
+pub fn disassemble_arm(UInt32, UInt32) -> String
+
+pub fn disassemble_thumb(UInt32, UInt32) -> String
+
+pub fn hex16(UInt32) -> String
+
+pub fn hex32(UInt32) -> String
+
+pub fn hle_swi(GbaBus, Cpu, UInt32) -> Bool
+
+pub fn init_hle_bios(FixedArray[Byte]) -> Unit
+
+pub fn ror32(UInt32, Int32) -> UInt32
+
+pub fn run_dma_channel(GbaBus, Int32, UInt32) -> UInt32
+
+pub fn sign_ext_28(UInt32) -> Int32
+
+pub fn tick_ppu(GbaBus, Int32) -> Bool
+
+pub fn tick_timers(GbaBus, Int32) -> Unit
+
+pub fn trigger_dma(GbaBus, UInt32) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct Cpu {
+  r : FixedArray[UInt32]
+  mut cpsr : UInt32
+  mut spsr : UInt32
+  bank_usr : FixedArray[UInt32]
+  bank_fiq : FixedArray[UInt32]
+  bank_irq : FixedArray[UInt32]
+  bank_svc : FixedArray[UInt32]
+  bank_abt : FixedArray[UInt32]
+  bank_und : FixedArray[UInt32]
+  mut spsr_fiq : UInt32
+  mut spsr_irq : UInt32
+  mut spsr_svc : UInt32
+  mut spsr_abt : UInt32
+  mut spsr_und : UInt32
+  mut halted : Bool
+  mut branched : Bool
+  mut cycles : UInt64
+}
+pub fn Cpu::check_cond(Self, UInt32) -> Bool
+pub fn[B : MemoryBus] Cpu::exec_arm(Self, B, UInt32, UInt32) -> Int32
+pub fn[B : MemoryBus] Cpu::exec_thumb(Self, B, UInt32, UInt32) -> Int32
+pub fn Cpu::flag_c(Self) -> Bool
+pub fn Cpu::flag_n(Self) -> Bool
+pub fn Cpu::flag_v(Self) -> Bool
+pub fn Cpu::flag_z(Self) -> Bool
+pub fn Cpu::is_thumb(Self) -> Bool
+pub fn Cpu::mode(Self) -> UInt32
+pub fn Cpu::new() -> Self
+pub fn Cpu::pc(Self) -> UInt32
+pub fn Cpu::read_user_reg(Self, Int32) -> UInt32
+pub fn Cpu::reset(Self) -> Unit
+pub fn Cpu::restore_spsr(Self) -> Unit
+pub fn Cpu::set_c(Self, Bool) -> Unit
+pub fn Cpu::set_cpsr(Self, UInt32) -> Unit
+pub fn Cpu::set_nz(Self, UInt32) -> Unit
+pub fn Cpu::set_v(Self, Bool) -> Unit
+pub fn[B : MemoryBus] Cpu::step(Self, B) -> Int32
+pub fn Cpu::switch_mode(Self, UInt32) -> Unit
+pub fn Cpu::trigger_irq(Self) -> Bool
+pub fn Cpu::trigger_swi_exception(Self, UInt32) -> Unit
+pub fn Cpu::write_user_reg(Self, Int32, UInt32) -> Unit
+
+pub struct DmaChannel {
+  mut sad : UInt32
+  mut dad : UInt32
+  mut cnt_l : UInt32
+  mut cnt_h : UInt32
+  mut int_src : UInt32
+  mut int_dst : UInt32
+  mut int_cnt : UInt32
+  mut enabled : Bool
+}
+pub fn DmaChannel::new() -> Self
+pub fn DmaChannel::reset(Self) -> Unit
+
+pub struct Gba {
+  cpu : Cpu
+  bus : GbaBus
+}
+pub fn Gba::disassemble_around_pc(Self, Int32) -> Array[String]
+pub fn Gba::framebuffer(Self) -> FixedArray[Byte]
+pub fn Gba::framebuffer_ppm(Self) -> Bytes
+pub fn Gba::framebuffer_stats(Self) -> (Int32, Int32, Int32, Int32)
+pub fn Gba::load_rom(Self, Bytes) -> Unit
+pub fn Gba::new(Bytes) -> Self
+pub fn Gba::render_palette_svg(Self) -> String
+pub fn Gba::reset(Self) -> Unit
+pub fn Gba::rom_title(Self) -> String
+pub fn Gba::run_frames(Self, Int32) -> Unit
+pub fn Gba::set_key(Self, Int32, Bool) -> Unit
+pub fn Gba::set_layer_mask(Self, UInt32) -> Unit
+pub fn Gba::step(Self) -> Int32
+pub fn Gba::step_frame(Self) -> Unit
+
+pub struct GbaBus {
+  bios : FixedArray[Byte]
+  ewram : FixedArray[Byte]
+  iwram : FixedArray[Byte]
+  pram : FixedArray[Byte]
+  vram : FixedArray[Byte]
+  oam : FixedArray[Byte]
+  sram : FixedArray[Byte]
+  mut rom : Bytes
+  mut bios_latch : UInt32
+  mut irq_ime : UInt32
+  mut irq_ie : UInt32
+  mut irq_if : UInt32
+  mut keyinput : UInt32
+  mut keycnt : UInt32
+  mut waitcnt : UInt32
+  mut postflg : UInt32
+  dma : FixedArray[DmaChannel]
+  timers : FixedArray[TimerChannel]
+  ppu : Ppu
+}
+pub fn GbaBus::handle_swi(Self, Cpu, UInt32) -> Bool
+pub fn GbaBus::new(Bytes) -> Self
+pub fn GbaBus::read16(Self, UInt32) -> UInt32
+pub fn GbaBus::read32(Self, UInt32) -> UInt32
+pub fn GbaBus::read8(Self, UInt32) -> UInt32
+pub fn GbaBus::reset(Self) -> Unit
+pub fn GbaBus::write16(Self, UInt32, UInt32) -> Unit
+pub fn GbaBus::write32(Self, UInt32, UInt32) -> Unit
+pub fn GbaBus::write8(Self, UInt32, UInt32) -> Unit
+pub impl MemoryBus for GbaBus
+
+pub struct Ppu {
+  mut dispcnt : UInt32
+  mut dispstat : UInt32
+  mut vcount : UInt32
+  bgcnt : FixedArray[UInt32]
+  bghofs : FixedArray[UInt32]
+  bgvofs : FixedArray[UInt32]
+  mut bg2pa : UInt32
+  mut bg2pb : UInt32
+  mut bg2pc : UInt32
+  mut bg2pd : UInt32
+  mut bg2x : UInt32
+  mut bg2y : UInt32
+  mut bg2x_int : Int32
+  mut bg2y_int : Int32
+  mut bg3pa : UInt32
+  mut bg3pb : UInt32
+  mut bg3pc : UInt32
+  mut bg3pd : UInt32
+  mut bg3x : UInt32
+  mut bg3y : UInt32
+  mut bg3x_int : Int32
+  mut bg3y_int : Int32
+  mut line_cycles : Int32
+  mut in_hblank : Bool
+  mut frame_count : UInt64
+  mut layer_mask : UInt32
+  framebuf : FixedArray[Byte]
+  line_color : FixedArray[UInt32]
+  line_prio : FixedArray[Int32]
+}
+pub fn Ppu::new() -> Self
+pub fn Ppu::render_scanline(Self, FixedArray[Byte], FixedArray[Byte], FixedArray[Byte], Int32) -> Unit
+pub fn Ppu::reset(Self) -> Unit
+
+pub struct SimpleBus {
+  mem : FixedArray[Byte]
+  base : UInt32
+}
+pub fn SimpleBus::handle_swi(Self, Cpu, UInt32) -> Bool
+pub fn SimpleBus::new(Int32, base? : UInt32) -> Self
+pub fn SimpleBus::read16(Self, UInt32) -> UInt32
+pub fn SimpleBus::read32(Self, UInt32) -> UInt32
+pub fn SimpleBus::read8(Self, UInt32) -> UInt32
+pub fn SimpleBus::write16(Self, UInt32, UInt32) -> Unit
+pub fn SimpleBus::write32(Self, UInt32, UInt32) -> Unit
+pub fn SimpleBus::write8(Self, UInt32, UInt32) -> Unit
+pub impl MemoryBus for SimpleBus
+
+pub struct TimerChannel {
+  mut reload : UInt32
+  mut counter : UInt32
+  mut ctrl : UInt32
+  mut sub_cycles : Int32
+}
+pub fn TimerChannel::new() -> Self
+pub fn TimerChannel::reset(Self) -> Unit
+
+// Type aliases
+
+// Traits
+pub(open) trait MemoryBus {
+  fn read8(Self, UInt32) -> UInt32
+  fn read16(Self, UInt32) -> UInt32
+  fn read32(Self, UInt32) -> UInt32
+  fn write8(Self, UInt32, UInt32) -> Unit
+  fn write16(Self, UInt32, UInt32) -> Unit
+  fn write32(Self, UInt32, UInt32) -> Unit
+  fn handle_swi(Self, Cpu, UInt32) -> Bool
+}

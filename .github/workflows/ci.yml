@@ -1,0 +1,87 @@
+name: CI
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MOON_WORK: 'off'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install MoonBit toolchain
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Format, multi-target check, unit tests, and native CLI build
+        run: |
+          moon version --all
+          moon update
+          moon fmt --check
+          for target in wasm wasm-gc js native; do
+            echo "=== target: $target ==="
+            moon check --target "$target" --deny-warn .
+            moon test --target "$target" --deny-warn .
+          done
+          moon build --target native --release --deny-warn cmd/main
+      - name: Run official jsmolka/gba-tests hardware regression suite
+        run: |
+          python3 demo/verify_gba.py --skip-build
+          cat demo/out/gba-tests-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Build and V8 smoke-test 60 FPS browser console bundle
+        run: |
+          python3 demo/build_web.py
+      - name: Verify root library from an independent consumer module (js + wasm)
+        run: |
+          WS="$RUNNER_TEMP/moon-gba-consumer"
+          mkdir -p "$WS/library" "$WS/consumer"
+          cp moon.mod moon.pkg cpu.mbt arm.mbt thumb.mbt disasm.mbt bus.mbt dma.mbt timer.mbt bios.mbt ppu.mbt gba.mbt "$WS/library/"
+          printf 'members = ["library", "consumer"]\n' > "$WS/moon.work"
+          cat > "$WS/consumer/moon.mod" << 'EOF'
+          name = "consumer/gba-check"
+          version = "0.1.0"
+
+          import {
+            "Sam-Hui-dot/moon-gba@0.1.0",
+          }
+          EOF
+          cat > "$WS/consumer/moon.pkg" << 'EOF'
+          import {
+            "Sam-Hui-dot/moon-gba" @gba,
+          }
+
+          pkgtype(kind: "executable")
+          EOF
+          cat > "$WS/consumer/main.mbt" << 'EOF'
+          fn main {
+            // Minimal ARM ROM: MOV R0, #42; B .
+            let rom = Bytes::from_array([
+              b'\x2A', b'\x00', b'\xA0', b'\xE3',
+              b'\xFE', b'\xFF', b'\xFF', b'\xEA',
+            ])
+            let gba = @gba.Gba::new(rom)
+            gba.step_frame()
+            guard gba.cpu.r[0] == 42U else {
+              abort("expected r0 == 42")
+            }
+            let ppm = gba.framebuffer_ppm()
+            guard ppm.length() == 240 * 160 * 3 + 15 else {
+              abort("unexpected ppm size")
+            }
+            println("consumer: ok r0=42 ppm=" + ppm.length().to_string())
+          }
+          EOF
+          MOON_WORK="" moon -C "$WS/consumer" run --target js --deny-warn .
+          MOON_WORK="" moon -C "$WS/consumer" run --target wasm --deny-warn .

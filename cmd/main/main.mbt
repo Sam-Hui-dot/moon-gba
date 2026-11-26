@@ -158,6 +158,7 @@ async fn cmd_disasm(args : Array[String]) -> Unit {
 
 ///|
 async fn main {
+  let _ = @async.pause
   let args = @env.args()
   if args.length() < 2 {
     println("moon-gba CLI — Pure-MoonBit 32-bit ARM7TDMI GBA Emulator")

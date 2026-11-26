@@ -133,7 +133,7 @@ pub fn Gba::framebuffer(self : Gba) -> FixedArray[Byte] {
 ///|
 /// Export the current 240x160 framebuffer as a binary PPM (P6) image.
 pub fn Gba::framebuffer_ppm(self : Gba) -> Bytes {
-  let buf = @buffer.Buffer(size_hint=SCREEN_WIDTH * SCREEN_HEIGHT * 3 + 32)
+  let buf = @buffer.Buffer()
   let header = "P6\n240 160\n255\n"
   for ch in header {
     buf.write_byte((ch.to_int() & 0xFF).to_byte())

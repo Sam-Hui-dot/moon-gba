@@ -135,7 +135,7 @@ pub fn[B : MemoryBus] Cpu::exec_thumb(
           if byte_mode {
             bus.write8(addr, self.r[rd] & 0xFFU)
           } else {
-            bus.write32(addr & 0xFFFFFFFCU, self.r[rd])
+            bus.write32(addr, self.r[rd])
           }
           2
         }
@@ -149,7 +149,7 @@ pub fn[B : MemoryBus] Cpu::exec_thumb(
         let addr = self.r[rb] + self.r[ro]
         if !s_flag && !h_flag {
           // STRH
-          bus.write16(addr & 0xFFFFFFFEU, self.r[rd] & 0xFFFFU)
+          bus.write16(addr, self.r[rd] & 0xFFFFU)
           2
         } else if !s_flag && h_flag {
           // LDRH
@@ -201,7 +201,7 @@ pub fn[B : MemoryBus] Cpu::exec_thumb(
           self.r[rd] = load16_rot(bus, addr)
           3
         } else {
-          bus.write16(addr & 0xFFFFFFFEU, self.r[rd] & 0xFFFFU)
+          bus.write16(addr, self.r[rd] & 0xFFFFU)
           2
         }
       } else {

@@ -573,7 +573,7 @@ fn[B : MemoryBus] Cpu::exec_arm_sdt(
     if byte_mode {
       bus.write8(addr, val & 0xFFU)
     } else {
-      bus.write32(addr & 0xFFFFFFFCU, val)
+      bus.write32(addr, val)
     }
     if !pre || writeback {
       self.write_arm_reg(rn_idx, eff_addr)
@@ -621,7 +621,7 @@ fn[B : MemoryBus] Cpu::exec_arm_halfword(
     3
   } else {
     let val = self.read_arm_reg(rd_idx, pc, true)
-    bus.write16(addr & 0xFFFFFFFEU, val & 0xFFFFU)
+    bus.write16(addr, val & 0xFFFFU)
     if !pre || writeback {
       self.write_arm_reg(rn_idx, eff_addr)
     }
